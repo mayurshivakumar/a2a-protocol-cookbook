@@ -1,0 +1,1527 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      A2A Protocol Cookbook — Runnable Node.js 24+ Recipes for Backend &amp; AI Engineers
+    </title>
+    <meta
+      name="description"
+      content="11 deterministic, API-key-free Node.js 24+ recipes for the Agent2Agent (A2A) v1.0 Protocol using @a2a-js/sdk, Hapi, Zod, and Vitest."
+    />
+    <link rel="canonical" href="https://mayurshivakumar.github.io/a2a-protocol-cookbook/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="A2A Protocol Cookbook — Agent2Agent v1.0 in Node.js 24+" />
+    <meta
+      property="og:description"
+      content="11 deterministic, API-key-free recipes for Backend & AI engineers: Agent Card discovery, SSE streaming, multi-turn tasks, fan-out, push webhooks, and JWS/JWKS trust."
+    />
+    <meta property="og:url" content="https://mayurshivakumar.github.io/a2a-protocol-cookbook/" />
+    <meta
+      property="og:image"
+      content="https://mayurshivakumar.github.io/a2a-protocol-cookbook/assets/og-preview.webp"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="A2A Protocol Cookbook — Agent2Agent v1.0 in Node.js 24+" />
+    <meta
+      name="twitter:description"
+      content="Runnable, deterministic Node.js 24+ recipes for the Agent2Agent (A2A) v1.0 Protocol."
+    />
+    <meta
+      name="twitter:image"
+      content="https://mayurshivakumar.github.io/a2a-protocol-cookbook/assets/og-preview.webp"
+    />
+
+    <style>
+      :root {
+        --bg: #0b1120;
+        --bg-elevated: #111827;
+        --bg-code: #070b14;
+        --border: #1e293b;
+        --border-strong: #334155;
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --text-soft: #cbd5e1;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.12);
+        --green: #34d399;
+        --green-soft: rgba(52, 211, 153, 0.12);
+        --amber: #fbbf24;
+        --amber-soft: rgba(251, 191, 36, 0.12);
+        --violet: #a78bfa;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+        --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+
+      [data-theme='light'] {
+        --bg: #f8fafc;
+        --bg-elevated: #ffffff;
+        --bg-code: #0f172a;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --text: #0f172a;
+        --text-muted: #475569;
+        --text-soft: #334155;
+        --accent: #0284c7;
+        --accent-soft: rgba(2, 132, 199, 0.1);
+        --green: #059669;
+        --green-soft: rgba(5, 150, 105, 0.1);
+        --amber: #d97706;
+        --amber-soft: rgba(217, 119, 6, 0.1);
+        --violet: #7c3aed;
+        --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      code,
+      pre {
+        font-family: var(--mono);
+      }
+
+      .container {
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* Navigation */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        backdrop-filter: blur(12px);
+        background: color-mix(in srgb, var(--bg) 86%, transparent);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 64px;
+        gap: 16px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        color: var(--text);
+        font-size: 1rem;
+      }
+
+      .brand-badge {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      }
+
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-size: 0.9rem;
+      }
+
+      nav a {
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      nav a:hover {
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .btn-icon {
+        background: var(--bg-elevated);
+        color: var(--text-soft);
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-size: 0.82rem;
+        font-family: var(--mono);
+        cursor: pointer;
+      }
+
+      .btn-icon:hover {
+        border-color: var(--accent);
+        color: var(--text);
+      }
+
+      /* Hero */
+      .hero {
+        padding: 72px 0 48px;
+        background: radial-gradient(
+          circle at 78% 15%,
+          color-mix(in srgb, var(--accent) 14%, transparent),
+          transparent 48%
+        );
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 0.9fr;
+        gap: 36px;
+        align-items: center;
+      }
+
+      .hero-grid > *,
+      .grid-2 > *,
+      .grid-3 > * {
+        min-width: 0;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+        padding: 5px 12px;
+        border-radius: 999px;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        margin: 0 0 16px;
+        font-size: clamp(2.1rem, 4vw, 3.1rem);
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+      }
+
+      .hero-sub {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        margin: 0 0 24px;
+        max-width: 60ch;
+      }
+
+      .stack-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 28px;
+      }
+
+      .pill {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        padding: 5px 10px;
+        border-radius: 6px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        color: var(--text-soft);
+      }
+
+      .hero-cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border-radius: 9px;
+        font-weight: 600;
+        font-size: 0.92rem;
+        background: var(--accent);
+        color: #04121f;
+      }
+
+      .btn-primary:hover {
+        opacity: 0.92;
+        text-decoration: none;
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border-radius: 9px;
+        font-weight: 600;
+        font-size: 0.92rem;
+        background: var(--bg-elevated);
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        text-decoration: none;
+      }
+
+      /* Terminal Card */
+      .terminal {
+        background: var(--bg-code);
+        border: 1px solid var(--border-strong);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        color: #e2e8f0;
+      }
+
+      .terminal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        background: #0f172a;
+        border-bottom: 1px solid #1e293b;
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: #94a3b8;
+      }
+
+      .terminal-dots {
+        display: flex;
+        gap: 6px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #334155;
+      }
+
+      .terminal-body {
+        padding: 16px 18px;
+        font-family: var(--mono);
+        font-size: 0.84rem;
+        line-height: 1.7;
+      }
+
+      .cmd-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 3px 0;
+      }
+
+      .cmd-prompt {
+        color: #34d399;
+        user-select: none;
+        margin-right: 8px;
+      }
+
+      .cmd-comment {
+        color: #64748b;
+        font-size: 0.78rem;
+        margin-top: 8px;
+      }
+
+      .copy-btn {
+        background: rgba(148, 163, 184, 0.12);
+        color: #cbd5e1;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .copy-btn:hover {
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      /* Sections */
+      section {
+        padding: 56px 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .section-head {
+        margin-bottom: 28px;
+      }
+
+      .section-head h2 {
+        margin: 0 0 8px;
+        font-size: 1.65rem;
+        letter-spacing: -0.02em;
+      }
+
+      .section-head p {
+        margin: 0;
+        color: var(--text-muted);
+        max-width: 72ch;
+      }
+
+      /* Architecture & Diagrams */
+      .diagram-frame {
+        background: #0b1120;
+        border: 1px solid var(--border-strong);
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+      }
+
+      .diagram-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+      }
+
+      .diagram-caption {
+        margin-top: 12px;
+        font-size: 0.86rem;
+        color: var(--text-muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      /* Comparison & Cards */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+      }
+
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 1.05rem;
+      }
+
+      .card p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      pre.code-block {
+        margin: 12px 0 0;
+        padding: 14px 16px;
+        background: var(--bg-code);
+        color: #e2e8f0;
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        font-size: 0.82rem;
+        overflow-x: auto;
+        line-height: 1.55;
+      }
+
+      /* Core Objects Table */
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--bg-elevated);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      th {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      /* Recipe Explorer */
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 22px;
+      }
+
+      .filter-btn {
+        background: var(--bg-elevated);
+        color: var(--text-muted);
+        border: 1px solid var(--border-strong);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 0.84rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .filter-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .recipes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+        gap: 18px;
+      }
+
+      .recipe-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        transition: border-color 0.15s ease;
+      }
+
+      .recipe-card:hover {
+        border-color: var(--accent);
+      }
+
+      .recipe-card.hidden {
+        display: none;
+      }
+
+      .recipe-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .recipe-num {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 3px 9px;
+        border-radius: 6px;
+      }
+
+      .recipe-cat {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: var(--text-muted);
+      }
+
+      .recipe-card h3 {
+        margin: 8px 0 6px;
+        font-size: 1.08rem;
+      }
+
+      .recipe-desc {
+        margin: 0 0 10px;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      .recipe-guard {
+        font-size: 0.82rem;
+        color: var(--text-soft);
+        background: var(--amber-soft);
+        border-left: 3px solid var(--amber);
+        padding: 7px 10px;
+        border-radius: 0 6px 6px 0;
+      }
+
+      .recipe-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .tag {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        padding: 2px 8px;
+        border-radius: 5px;
+        background: color-mix(in srgb, var(--border) 60%, transparent);
+        color: var(--text-soft);
+      }
+
+      .recipe-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-family: var(--mono);
+        font-size: 0.78rem;
+      }
+
+      .recipe-cmd {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--green);
+      }
+
+      footer {
+        padding: 36px 0 56px;
+        border-top: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: 0.88rem;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      @media (max-width: 900px) {
+        .hero-grid,
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+
+        nav {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container nav-inner">
+        <a class="brand" href="#top">
+          <span>A2A Protocol Cookbook</span>
+          <span class="brand-badge">v1.0</span>
+        </a>
+        <nav aria-label="Primary">
+          <a href="#architecture">Architecture</a>
+          <a href="#lifecycle">Lifecycle</a>
+          <a href="#wire-format">SDK vs. Wire</a>
+          <a href="#recipes">11 Recipes</a>
+          <a href="#modules">Modules</a>
+        </nav>
+        <div class="nav-actions">
+          <button class="btn-icon" id="theme-toggle" type="button" aria-label="Toggle color theme">
+            Light mode
+          </button>
+          <a
+            class="btn-icon"
+            href="https://github.com/mayurshivakumar/a2a-protocol-cookbook"
+            target="_blank"
+            rel="noopener"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" style="border-top: none">
+        <div class="container hero-grid">
+          <div>
+            <div class="eyebrow">AGENT2AGENT PROTOCOL · NODE.JS 24+</div>
+            <h1>Deterministic A2A v1.0 Recipes for Backend &amp; AI Engineers</h1>
+            <p class="hero-sub">
+              Learn and test the Agent2Agent Protocol locally with zero LLM API keys, zero network
+              flakiness, and real Hapi JSON-RPC + SSE servers backed by
+              <code>@a2a-js/sdk</code>.
+            </p>
+            <div class="stack-pills">
+              <span class="pill">Node.js &gt;= 24</span>
+              <span class="pill">@a2a-js/sdk 1.1.0</span>
+              <span class="pill">@hapi/hapi 21.4</span>
+              <span class="pill">Zod 4.5</span>
+              <span class="pill">Vitest 4.1</span>
+              <span class="pill">Native ESM</span>
+            </div>
+            <div class="hero-cta">
+              <a class="btn-primary" href="#recipes">Explore 11 Recipes</a>
+              <a
+                class="btn-secondary"
+                href="https://github.com/mayurshivakumar/a2a-protocol-cookbook"
+                target="_blank"
+                rel="noopener"
+              >
+                View Source on GitHub
+              </a>
+            </div>
+          </div>
+
+          <div class="terminal" aria-label="Quickstart commands">
+            <div class="terminal-head">
+              <div class="terminal-dots">
+                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              </div>
+              <span>quickstart · zsh</span>
+            </div>
+            <div class="terminal-body">
+              <div class="cmd-comment"># Install locked dependencies (no build step)</div>
+              <div class="cmd-line">
+                <span><span class="cmd-prompt">$</span>npm install</span>
+                <button class="copy-btn" type="button" data-copy="npm install">Copy</button>
+              </div>
+              <div class="cmd-comment"># Run a single recipe (01 through 11)</div>
+              <div class="cmd-line">
+                <span><span class="cmd-prompt">$</span>npm run cookbook -- 01</span>
+                <button class="copy-btn" type="button" data-copy="npm run cookbook -- 01">
+                  Copy
+                </button>
+              </div>
+              <div class="cmd-comment"># Execute all 11 recipes end-to-end</div>
+              <div class="cmd-line">
+                <span><span class="cmd-prompt">$</span>npm run cookbook -- all</span>
+                <button class="copy-btn" type="button" data-copy="npm run cookbook -- all">
+                  Copy
+                </button>
+              </div>
+              <div class="cmd-comment"># Run live-server Vitest integration suite</div>
+              <div class="cmd-line">
+                <span><span class="cmd-prompt">$</span>npm test</span>
+                <button class="copy-btn" type="button" data-copy="npm test">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <div class="container">
+          <div class="section-head">
+            <h2>Runtime Architecture &amp; Protocol Boundary</h2>
+            <p>
+              A2A standardizes the boundary between independently deployed agents (while MCP
+              connects an agent to tools). In this cookbook,
+              <code>src/lib/a2a-hapi.js</code> supplies only the thin Hapi HTTP/SSE boundary around
+              the official SDK's <code>JsonRpcTransportHandler</code> and
+              <code>DefaultRequestHandler</code>.
+            </p>
+          </div>
+
+          <div class="diagram-frame">
+            <img
+              src="assets/architecture.png"
+              alt="A2A v1.0 Protocol Cookbook Runtime Architecture diagram generated with Archify"
+              loading="lazy"
+            />
+            <div class="diagram-caption">
+              <span>Generated with Archify from repository source (`src/lib/`, `recipes/`).</span>
+              <a href="assets/architecture.svg" target="_blank" rel="noopener">Open crisp SVG</a>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top: 22px">
+            <div class="card">
+              <h3>1. Discovery First</h3>
+              <p>
+                Clients fetch <code>GET /.well-known/agent-card.json</code> via
+                <code>ClientFactory</code> and route by stable <code>skill.id</code>, tags, and
+                <code>supportedInterfaces</code>—not display names.
+              </p>
+            </div>
+            <div class="card">
+              <h3>2. Early Guardrails</h3>
+              <p>
+                <code>registerA2AJsonRpc</code> enforces <code>application/json</code>, auth
+                headers, and <code>A2A-Version: 1.0</code> before dispatch;
+                <code>withMessageValidation</code> runs Zod before the executor.
+              </p>
+            </div>
+            <div class="card">
+              <h3>3. Deterministic Executors</h3>
+              <p>
+                Every recipe exports <code>createServer()</code>, <code>runClient()</code>, and
+                <code>runDemo()</code> on ephemeral ports—testing real wire behavior without LLM
+                non-determinism.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="lifecycle">
+        <div class="container">
+          <div class="section-head">
+            <h2>Task Lifecycle &amp; Multi-Agent Correlation</h2>
+            <p>
+              A server can answer with a stateless <code>Message</code> or create a stateful
+              <code>Task</code>. Interrupted states pause execution on the same <code>taskId</code>;
+              terminal states are immutable.
+            </p>
+          </div>
+
+          <div class="diagram-frame">
+            <img
+              src="assets/task-lifecycle.svg"
+              alt="A2A v1.0 Task State Lifecycle diagram generated with Archify"
+              loading="lazy"
+            />
+          </div>
+
+          <div class="grid-2" style="margin-top: 22px">
+            <div class="card">
+              <h3>Correlation Across Independent Agents</h3>
+              <p>
+                <code>contextId</code> and <code>taskId</code> are owned by the serving agent—never
+                force one <code>contextId</code> across unrelated servers. Orchestrators maintain
+                their own workflow mapping:
+              </p>
+              <pre class="code-block">
+workflowId -&gt; [{ agentUrl, contextId, taskId, parentTaskId }]</pre>
+            </div>
+            <div class="card">
+              <h3>Refinements &amp; Terminal Immutability</h3>
+              <p>
+                <code>COMPLETED</code>, <code>FAILED</code>, <code>CANCELED</code>, and
+                <code>REJECTED</code> tasks never restart. To refine or retry after a terminal
+                outcome, send a new task in the same <code>contextId</code> referencing prior work:
+              </p>
+              <pre class="code-block">
+createMessage({ contextId, referenceTaskIds: [priorTaskId], parts })</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="wire-format">
+        <div class="container">
+          <div class="section-head">
+            <h2>SDK In-Memory vs. JSON Wire Format</h2>
+            <p>
+              <code>@a2a-js/sdk</code> represents <code>Part</code> unions with <code>$case</code>
+              wrappers in memory, while the JSON-RPC wire uses compact objects.
+              <code>src/lib/a2a-builders.js</code> keeps recipe code readable.
+            </p>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>In-Memory SDK Representation</h3>
+              <p>Used inside <code>AgentExecutor</code> and <code>ClientFactory</code> calls:</p>
+              <pre class="code-block">
+{
+  content: { $case: 'text', value: 'hello' },
+  filename: '',
+  mediaType: 'text/plain'
+}</pre>
+            </div>
+            <div class="card">
+              <h3>JSON-RPC Wire Representation</h3>
+              <p>
+                Serialized over HTTP <code>POST /a2a</code> and SSE <code>StreamResponse</code>:
+              </p>
+              <pre class="code-block">
+{
+  "text": "hello"
+}</pre>
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin-top: 22px">
+            <table>
+              <thead>
+                <tr>
+                  <th>Core Object</th>
+                  <th>Protocol Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>AgentCard</code></td>
+                  <td>
+                    Identity, <code>supportedInterfaces</code>, capabilities, skills, media modes,
+                    and security requirements.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>Message</code></td>
+                  <td>One communication turn with a <code>role</code> and one or more Parts.</td>
+                </tr>
+                <tr>
+                  <td><code>Part</code></td>
+                  <td>Text, structured JSON data, inline bytes, or a URL reference.</td>
+                </tr>
+                <tr>
+                  <td><code>Task</code></td>
+                  <td>
+                    Server-created, stateful unit of work with status, history, and immutable
+                    terminal result.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>Artifact</code></td>
+                  <td>Durable task output composed of Parts and optional provenance metadata.</td>
+                </tr>
+                <tr>
+                  <td><code>StreamResponse</code></td>
+                  <td>
+                    One streamed or pushed Task, Message, status update, or artifact update event.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="recipes">
+        <div class="container">
+          <div class="section-head">
+            <h2>11 Runnable Cookbook Recipes</h2>
+            <p>
+              Filter by interaction pattern. Every recipe includes a standalone server, client, demo
+              runner, and Vitest integration suite covering both happy paths and wire failures.
+            </p>
+          </div>
+
+          <div class="filter-bar" role="tablist" aria-label="Recipe categories">
+            <button class="filter-btn active" type="button" data-filter="all">All (11)</button>
+            <button class="filter-btn" type="button" data-filter="discovery-sync">
+              Discovery &amp; Sync (01–02)
+            </button>
+            <button class="filter-btn" type="button" data-filter="streaming-state">
+              Streaming &amp; State (03–05)
+            </button>
+            <button class="filter-btn" type="button" data-filter="multi-agent">
+              Multi-Agent (06–08)
+            </button>
+            <button class="filter-btn" type="button" data-filter="integration-security">
+              Webhooks, Adapters &amp; Security (09–11)
+            </button>
+          </div>
+
+          <div class="recipes-grid">
+            <article class="recipe-card" data-category="discovery-sync">
+              <div>
+                <div class="recipe-top">
+                  <span class="recipe-num">Recipe 01</span>
+                  <span class="recipe-cat">Discovery &amp; Sync</span>
+                </div>
+                <h3>Discovery and Routing</h3>
+                <p class="recipe-desc">
+                  Starts two unrelated agents, fetches public Agent Cards via
+                  <code>ClientFactory</code>, indexes skills, and routes by <code>skill.id</code>.
+                </p>
+                <div class="recipe-guard">
+                  Failure path: offline Agent Card marks capability unavailable; unknown skill fails
+                  before sending a Message.
+                </div>
+                <div class="recipe-tags">
+                  <span class="tag">/.well-known/agent-card.json</span>
+                  <span class="tag">ClientFactory</span>
+                  <span class="tag">SendMessage</span>
+                </div>
+              </div>
+              <div class="recipe-foot">
+                <span class="recipe-cmd">
+                  <code>npm run cookbook -- 01</code>
+                  <button class="copy-btn" type="button" data-copy="npm run cookbook -- 01">
+                    Copy
+                  </button>
+                </span>
+                <a
+                  href="https://github.com/mayurshivakumar/a2a-protocol-cookbook/tree/main/recipes/01-discovery-and-routing"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Source →
+                </a>
+              </div>
+            </article>
+
+            <article class="recipe-card" data-category="discovery-sync">
+              <div>
+                <div class="recipe-top">
+                  <span class="recipe-num">Recipe 02</span>
+                  <span class="recipe-cat">Discovery &amp; Sync</span>
+                </div>
+                <h3>Synchronous Exchange</h3>
+                <p class="recipe-desc">
+                  Compares stateless <code>Message</code> replies vs. stateful <code>Task</code>
+                  outputs with structured data Parts transformed into durable Artifacts.
+                </p>
+                <div class="recipe-guard">
+                  Failure path: Zod validation rejects malformed input via
+                  <code>RequestMalformedError</code> before executor runs.
+                </div>
+                <div class="recipe-tags">
+                  <span class="tag">SendMessage</span>
+                  <span class="tag">Zod 4</span>
+                  <span class="tag">DataPart → Artifact</span>
+                </div>
+              </div>
+              <div class="recipe-foot">
+                <span class="recipe-cmd">
+                  <code>npm run cookbook -- 02</code>
+                  <button class="copy-btn" type="button" data-copy="npm run cookbook -- 02">
+                    Copy
+                  </button>
+                </span>
+                <a
+                  href="https://github.com/mayurshivakumar/a2a-protocol-cookbook/tree/main/recipes/02-synchronous-exchange"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Source →
+                </a>
+              </div>
+            </article>
+
+            <article class="recipe-card" data-category="streaming-state">
+              <div>
+                <div class="recipe-top">
+                  <span class="recipe-num">Recipe 03</span>
+                  <span class="recipe-cat">Streaming &amp; State</span>
+                </div>
+                <h3>Streaming Results</h3>
+                <p class="recipe-desc">
+                  Streams ordered SSE status updates and incremental Artifact chunks over
+                  <code>SendStreamingMessage</code> using <code>pumpSse</code>.
+                </p>
+                <div class="recipe-guard">
+                  Failure path: stream errors format as JSON-RPC <code>formatSSEErrorEvent</code>
+                  chunks without crashing the server.
+                </div>
+                <div class="recipe-tags">
+                  <span class="tag">SendStreamingMessage</span>
+                  <span class="tag">SSE</span>
+                  <span class="tag">Artifact chunks</span>
+                </div>
+              </div>
+              <div class="recipe-foot">
+                <span class="recipe-cmd">
+                  <code>npm run cookbook -- 03</code>
+                  <button class="copy-btn" type="button" data-copy="npm run cookbook -- 03">
+                    Copy
+                  </button>
+                </span>
+                <a
+                  href="https://github.com/mayurshivakumar/a2a-protocol-cookbook/tree/main/recipes/03-streaming-results"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Source →
+                </a>
+              </div>
+            </article>
+
+            <article class="recipe-card" data-category="streaming-state">
+              <div>
+                <div class="recipe-top">
+                  <span class="recipe-num">Recipe 04</span>
+                  <span class="recipe-cat">Streaming &amp; State</span>
+                </div>
+                <h3>Long-Running Multi-Turn</h3>
+                <p class="recipe-desc">
+                  Returns early with <code>returnImmediately</code>, polls with
+                  <code>GetTask</code>, handles <code>INPUT_REQUIRED</code>, and resumes on the same
+                  <code>taskId</code>.
+                </p>
+                <div class="recipe-guard">
+                  Failure path: verifies <code>INPUT_REQUIRED</code> interrupts without ending the
+                  task, unlike terminal states.
+                </div>
+                <div class="recipe-tags">
+                  <span class="tag">returnImmediately</span>
+                  <span class="tag">GetTask</span>
+                  <span class="tag">INPUT_REQUIRED</span>
+                </div>
+              </div>
+              <div class="recipe-foot">
+                <span class="recipe-cmd">
+                  <code>npm run cookbook -- 04</code>
+                  <button class="copy-btn" type="button" data-copy="npm run cookbook -- 04">
+                    Copy
+                  </button>
+                </span>
+                <a
+                  href="https://github.com/mayurshivakumar/a2a-protocol-cookbook/tree/main/recipes/04-long-running-multiturn"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Source →
+                </a>
+              </div>
+            </article>
+
+            <article class="recipe-card" data-category="streaming-state">
+              <div>
+                <div class="recipe-top">
+                  <span class="recipe-num">Recipe 05</span>
+                  <span class="recipe-cat">Streaming &amp; State</span>
+                </div>
+                <h3>Task Control and Recovery</h3>
+                <p class="recipe-desc">
+                  Demonstrates cursor-paginated <code>ListTasks</code>, stream re-attachment via
+                  <code>SubscribeToTask</code>, and cooperative <code>CancelTask</code>.
+                </p>
+                <div class="recipe-guard">
+                  Failure path: tests <code>CANCELED</code> transition and rejects invalid
+                  follow-ups on canceled tasks.
+                </div>
+                <div class="recipe-tags">
+                  <span class="tag">ListTasks</span>
+                  <span class="tag">SubscribeToTask</span>
+                  <span class="tag">CancelTask</span>
+                </div>
+              </div>
+              <div class="recipe-foot">
+                <span class="recipe-cmd">
+                  <code>npm run cookbook -- 05</code>
+                  <button class="copy-btn" type="button" data-copy="npm run cookbook -- 05">
+                    Copy
+                  </button>
+                </span>
+                <a
+                  href="https://github.com/mayurshivakumar/a2a-protocol-cookbook/tree/main/recipes/05-task-control-and-recovery"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Source →
+                </a>
+              </div>
+            </article>
+
+            <article class="recipe-card" data-category="multi-agent">
+              <div>
+                <div class="recipe-top">
+                  <span class="recipe-num">Recipe 06</span>
+                  <span class="recipe-cat">Multi-Agent</span>
+                </div>
+                <h3>Delegating Agent</h3>
+                <p class="recipe-desc">
+                  An A2A server acting as an A2A client—streaming upstream progress while calling a
+                  downstream lookup agent with explicit correlation tracking.
+                </p>
+                <div class="recipe-guard">
+                  Failure path: downstream discovery or <code>AbortSignal.timeout</code> failure
+                  emits <code>degraded: true</code> fallback artifact.
+                </div>
+                <div class="recipe-tags">
+                  <span class="tag">Nested Hop</span>
+                  <span class="tag">Correlation Map</span>
+                  <span class="tag">Graceful Fallback</span>
+                </div>
+              </div>
+              <div class="recipe-foot">
+                <span class="recipe-cmd">
+                  <code>npm run cookbook -- 06</code>
+                  <button class="copy-btn" type="button" data-copy="npm run cookbook -- 06">
+                    Copy
+                  </button>
+                </span>
+                <a
+                  href="https://github.com/mayurshivakumar/a2a-protocol-cookbook/tree/main/recipes/06-delegating-agent"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Source →
+                </a>
+              </div>
+            </article>
+
+            <article class="recipe-card" data-category="multi-agent">
+              <div>
+                <div class="recipe-top">
+                  <span class="recipe-num">Recipe 07</span>
+                  <span class="recipe-cat">Multi-Agent</span>
+                </div>
+                <h3>Fan-out and Aggregation</h3>
+                <p class="recipe-desc">
+                  Dispatches parallel child tasks across multiple agents, aggregates results with
+                  provenance metadata, and propagates cancellation to children.
+                </p>
+                <div class="recipe-guard">
+                  Failure path: handles partial child failure without losing healthy child results
+                  and cancels in-flight children.
+                </div>
+                <div class="recipe-tags">
+                  <span class="tag">Parallel Fan-out</span>
+                  <span class="tag">Partial Failure</span>
+                  <span class="tag">Cancel Propagation</span>
+                </div>
+              </div>
+              <div class="recipe-foot">
+                <span class="recipe-cmd">
+                  <code>npm run cookbook -- 07</code>
+                  <button class="copy-btn" type="button" data-copy="npm run cookbook -- 07">
+                    Copy
+                  </button>
+                </span>
+                <a
+                  href="https://github.com/mayurshivakumar/a2a-protocol-cookbook/tree/main/recipes/07-fanout-and-aggregation"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Source →
+                </a>
+              </div>
+            </article>
+
+            <article class="recipe-card" data-category="multi-agent">
+              <div>
+                <div class="recipe-top">
+                  <span class="recipe-num">Recipe 08</span>
+                  <span class="recipe-cat">Multi-Agent</span>
+                </div>
+                <h3>Validation and Refinement</h3>
+                <p class="recipe-desc">
+                  Implements an approve/reject gate with hard enforcement, terminal immutability,
+                  and a new refinement task linked via <code>referenceTaskIds</code>.
+                </p>
+                <div class="recipe-guard">
+                  Failure path: rejects attempts to mutate a terminal task; requires a new task ID
+                  for refinement.
+                </div>
+                <div class="recipe-tags">
+                  <span class="tag">referenceTaskIds</span>
+                  <span class="tag">Immutability</span>
+                  <span class="tag">Approval Gate</span>
+                </div>
+              </div>
+              <div class="recipe-foot">
+                <span class="recipe-cmd">
+                  <code>npm run cookbook -- 08</code>
+                  <button class="copy-btn" type="button" data-copy="npm run cookbook -- 08">
+                    Copy
+                  </button>
+                </span>
+                <a
+                  href="https://github.com/mayurshivakumar/a2a-protocol-cookbook/tree/main/recipes/08-validation-and-refinement"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Source →
+                </a>
+              </div>
+            </article>
+
+            <article class="recipe-card" data-category="integration-security">
+              <div>
+                <div class="recipe-top">
+                  <span class="recipe-num">Recipe 09</span>
+                  <span class="recipe-cat">Webhooks &amp; Security</span>
+                </div>
+                <h3>Push Notifications</h3>
+                <p class="recipe-desc">
+                  Configures authenticated webhook delivery for async task updates, delivers
+                  <code>StreamResponse</code> payloads, and reconciles missed events.
+                </p>
+                <div class="recipe-guard">
+                  Failure path: tests webhook auth validation and task state reconciliation via
+                  <code>GetTask</code>.
+                </div>
+                <div class="recipe-tags">
+                  <span class="tag">Push Config</span>
+                  <span class="tag">Webhooks</span>
+                  <span class="tag">StreamResponse</span>
+                </div>
+              </div>
+              <div class="recipe-foot">
+                <span class="recipe-cmd">
+                  <code>npm run cookbook -- 09</code>
+                  <button class="copy-btn" type="button" data-copy="npm run cookbook -- 09">
+                    Copy
+                  </button>
+                </span>
+                <a
+                  href="https://github.com/mayurshivakumar/a2a-protocol-cookbook/tree/main/recipes/09-push-notifications"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Source →
+                </a>
+              </div>
+            </article>
+
+            <article class="recipe-card" data-category="integration-security">
+              <div>
+                <div class="recipe-top">
+                  <span class="recipe-num">Recipe 10</span>
+                  <span class="recipe-cat">Adapters</span>
+                </div>
+                <h3>External-Service Adapter</h3>
+                <p class="recipe-desc">
+                  Wraps a legacy REST service behind an A2A Agent Card with TTL caching, input
+                  validation, and clean upstream-to-A2A error mapping.
+                </p>
+                <div class="recipe-guard">
+                  Failure path: maps upstream timeouts, HTTP 429 rate limits, and 503 outages to
+                  structured task failures.
+                </div>
+                <div class="recipe-tags">
+                  <span class="tag">REST → A2A</span>
+                  <span class="tag">Caching</span>
+                  <span class="tag">429 / 503 Mapping</span>
+                </div>
+              </div>
+              <div class="recipe-foot">
+                <span class="recipe-cmd">
+                  <code>npm run cookbook -- 10</code>
+                  <button class="copy-btn" type="button" data-copy="npm run cookbook -- 10">
+                    Copy
+                  </button>
+                </span>
+                <a
+                  href="https://github.com/mayurshivakumar/a2a-protocol-cookbook/tree/main/recipes/10-external-service-adapter"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Source →
+                </a>
+              </div>
+            </article>
+
+            <article class="recipe-card" data-category="integration-security">
+              <div>
+                <div class="recipe-top">
+                  <span class="recipe-num">Recipe 11</span>
+                  <span class="recipe-cat">Security &amp; Trust</span>
+                </div>
+                <h3>Security and Trust</h3>
+                <p class="recipe-desc">
+                  Header-based <code>X-Api-Key</code> auth, <code>GetExtendedAgentCard</code>, ES256
+                  JWS signatures with RFC 8785 canonicalization, JWKS resolution, and version
+                  negotiation.
+                </p>
+                <div class="recipe-guard">
+                  Failure path: detects tampered Agent Card names via JWS verification and refuses
+                  unsupported <code>A2A-Version: 9.9</code>.
+                </div>
+                <div class="recipe-tags">
+                  <span class="tag">JWS / JWKS</span>
+                  <span class="tag">RFC 8785</span>
+                  <span class="tag">A2A-Version: 1.0</span>
+                </div>
+              </div>
+              <div class="recipe-foot">
+                <span class="recipe-cmd">
+                  <code>npm run cookbook -- 11</code>
+                  <button class="copy-btn" type="button" data-copy="npm run cookbook -- 11">
+                    Copy
+                  </button>
+                </span>
+                <a
+                  href="https://github.com/mayurshivakumar/a2a-protocol-cookbook/tree/main/recipes/11-security-and-trust"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Source →
+                </a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="modules">
+        <div class="container">
+          <div class="section-head">
+            <h2>Shared Library &amp; Verification</h2>
+            <p>
+              Protocol-independent helpers live in <code>src/lib/</code>, while scenario-specific
+              servers and Vitest integration suites stay colocated in each recipe directory.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Path</th>
+                  <th>Responsibility</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>src/lib/a2a-hapi.js</code></td>
+                  <td>
+                    Hapi adapter registering <code>GET /.well-known/agent-card.json</code> and
+                    <code>POST /a2a</code> around <code>JsonRpcTransportHandler</code> and SSE
+                    streaming.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>src/lib/a2a-builders.js</code></td>
+                  <td>
+                    Constructors for SDK <code>Message</code>, <code>Part</code>,
+                    <code>AgentCard</code>, and <code>EventBus</code> status/artifact publishers.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>src/lib/create-server.js</code></td>
+                  <td>
+                    Wires <code>DefaultRequestHandler</code>, <code>InMemoryTaskStore</code>, and
+                    ephemeral Hapi server lifecycle helpers.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>src/lib/validation.js</code></td>
+                  <td>
+                    <code>withMessageValidation</code> proxy running Zod schemas before executor
+                    invocation.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>src/lib/auth.js</code></td>
+                  <td>
+                    <code>HttpAuthenticationError</code> carrying HTTP 401 status and
+                    <code>WWW-Authenticate</code> challenge headers.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>scripts/run-recipe.js</code></td>
+                  <td>CLI runner executing one recipe (<code>01</code>–<code>11</code>) or all.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <div>
+          A2A Protocol Cookbook · Built for Backend &amp; AI Engineers ·
+          <a href="https://a2a-protocol.org/latest/" target="_blank" rel="noopener">
+            A2A Specification
+          </a>
+          ·
+          <a href="https://github.com/a2aproject/a2a-js" target="_blank" rel="noopener">
+            Official JS SDK
+          </a>
+        </div>
+        <div>
+          <a
+            href="https://github.com/mayurshivakumar/a2a-protocol-cookbook"
+            target="_blank"
+            rel="noopener"
+          >
+            github.com/mayurshivakumar/a2a-protocol-cookbook
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const root = document.documentElement
+      const themeToggle = document.getElementById('theme-toggle')
+
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme)
+        themeToggle.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode'
+      }
+
+      themeToggle.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
+        applyTheme(next)
+      })
+
+      document.querySelectorAll('.copy-btn').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const text = button.getAttribute('data-copy')
+          try {
+            await navigator.clipboard.writeText(text)
+            const prev = button.textContent
+            button.textContent = 'Copied!'
+            setTimeout(() => {
+              button.textContent = prev
+            }, 1400)
+          } catch {
+            button.textContent = 'Failed'
+          }
+        })
+      })
+
+      const filterButtons = document.querySelectorAll('.filter-btn')
+      const recipeCards = document.querySelectorAll('.recipe-card')
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterButtons.forEach((b) => b.classList.remove('active'))
+          btn.classList.add('active')
+          const filter = btn.getAttribute('data-filter')
+          recipeCards.forEach((card) => {
+            const match = filter === 'all' || card.getAttribute('data-category') === filter
+            card.classList.toggle('hidden', !match)
+          })
+        })
+      })
+    </script>
+  </body>
+</html>
